@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIS-E2 | Warehouse SOP Training</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#1A6B72;--teal-light:#e0f0f1;--teal-dark:#145358;
+  --amber:#D4860A;--amber-light:#fdf0db;
+  --white:#fff;--grey-bg:#F2F2F2;--grey-border:#E0E0E0;--grey-text:#6B7280;--dark:#1F2937;
+  --success:#10B981;--error:#EF4444;
+  --header-h:56px;--tab-h:44px;--divider-w:6px;--left-pct:40;
+}
+html,body{height:100%;overflow:hidden;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:var(--dark);background:var(--grey-bg)}
+#header{position:fixed;top:0;left:0;right:0;height:var(--header-h);z-index:100;background:var(--white);border-bottom:2px solid var(--teal);display:flex;align-items:center;justify-content:space-between;padding:0 20px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+#header .logo-area{display:flex;align-items:center;gap:10px;min-width:0;flex-shrink:1}
+#header .logo-icon{width:34px;height:34px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;color:var(--white);font-weight:700;font-size:14px;flex-shrink:0}
+#header .logo-text{font-size:13px;font-weight:600;color:var(--teal);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#header .progress-area{text-align:center;font-size:12px;color:var(--grey-text);white-space:nowrap}
+#header .progress-area span{font-weight:600;color:var(--dark)}
+.score-badge{margin-left:8px;background:var(--teal-light);color:var(--teal);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+#header .controls{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.btn{padding:6px 14px;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn-outline{background:var(--white);color:var(--teal);border:1.5px solid var(--teal)}
+.btn-outline:hover{background:var(--teal-light)}
+.btn-outline:disabled{opacity:.4;cursor:default}
+.btn-primary{background:var(--teal);color:var(--white)}
+.btn-primary:hover{background:var(--teal-dark)}
+.btn-complete{background:var(--grey-bg);color:var(--grey-text);border:1.5px solid var(--grey-border)}
+.btn-complete.completed{background:var(--teal);color:var(--white);border-color:var(--teal)}
+#main{position:fixed;top:var(--header-h);left:0;right:0;bottom:0;display:grid;grid-template-columns:calc(var(--left-pct)*1% - var(--divider-w)/2) var(--divider-w) 1fr}
+#left-panel{background:var(--white);overflow:hidden;display:flex;flex-direction:column}
+#sop-sticky-header{padding:12px 20px;background:var(--white);border-bottom:1px solid var(--grey-border);flex-shrink:0}
+#sop-sticky-header h2{font-size:14px;font-weight:700;color:var(--teal);line-height:1.3}
+#sop-sticky-header .section-indicator{font-size:11px;color:var(--grey-text);margin-top:2px}
+#sop-content{flex:1;overflow-y:auto;padding:0}
+#sop-content::-webkit-scrollbar{width:5px}
+#sop-content::-webkit-scrollbar-thumb{background:var(--teal);border-radius:4px}
+.sop-section{border-bottom:1px solid var(--grey-border)}
+.sop-section-header{display:flex;align-items:center;gap:8px;padding:10px 16px;cursor:pointer;transition:all .15s;user-select:none;border-left:3px solid transparent}
+.sop-section-header:hover{background:var(--grey-bg)}
+.sop-section-header.active{border-left-color:var(--teal);background:var(--teal-light)}
+.sop-section-header .sec-num{width:24px;height:24px;border-radius:50%;background:var(--grey-bg);color:var(--grey-text);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.sop-section-header.active .sec-num{background:var(--teal);color:var(--white)}
+.sop-section-header.completed-sec .sec-num{background:var(--success);color:var(--white)}
+.sop-section-header .sec-title{font-size:12px;font-weight:600;color:var(--dark);flex:1}
+.sop-section-header .chevron{font-size:13px;color:var(--grey-text);transition:transform .2s}
+.sop-section-header.active .chevron{transform:rotate(90deg)}
+.sop-section-body{display:none;padding:4px 16px 14px 48px}
+.sop-section-header.active+.sop-section-body{display:block}
+.sop-step{padding:5px 0;font-size:12px;line-height:1.65;color:var(--dark)}
+.sop-step.highlighted{background:var(--amber-light);margin:2px -6px;padding:5px 6px;border-radius:5px}
+.sop-note{padding:6px 10px;margin:6px 0;background:#fff8e1;border-left:3px solid var(--amber);font-size:11px;color:#7c5e00;border-radius:0 4px 4px 0}
+.marble-badge{display:inline-flex;align-items:center;gap:2px;padding:1px 7px;border-radius:10px;background:var(--teal-light);color:var(--teal);font-size:10px;font-weight:700;cursor:pointer;transition:all .15s;border:1px solid transparent;position:relative;vertical-align:middle}
+.marble-badge:hover{background:var(--teal);color:var(--white);border-color:var(--teal)}
+.marble-tooltip{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--dark);color:var(--white);padding:6px 10px;border-radius:6px;font-size:10px;font-weight:400;z-index:50;pointer-events:none;max-width:280px;white-space:normal;text-align:center}
+.marble-tooltip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--dark)}
+.marble-badge:hover .marble-tooltip{display:block}
+#divider{background:var(--teal);cursor:col-resize;position:relative;z-index:20;display:flex;align-items:center;justify-content:center}
+#divider::after{content:'\u22EE';color:rgba(255,255,255,.6);font-size:16px}
+#divider:hover{background:var(--teal-dark)}
+#right-panel{background:var(--grey-bg);overflow:hidden;display:flex;flex-direction:column}
+#room-tabs{display:flex;background:var(--white);border-bottom:1px solid var(--grey-border);overflow-x:auto;flex-shrink:0;height:var(--tab-h)}
+#room-tabs::-webkit-scrollbar{height:0}
+.room-tab{padding:0 16px;font-size:12px;font-weight:500;color:var(--grey-text);cursor:pointer;white-space:nowrap;border-bottom:2.5px solid transparent;display:flex;align-items:center;transition:all .15s;flex-shrink:0}
+.room-tab:hover{color:var(--teal);background:var(--teal-light)}
+.room-tab.active{color:var(--teal);font-weight:700;border-bottom-color:var(--teal)}
+#viewer-area{flex:1;position:relative;background:#111;overflow:hidden}
+#viewer-area iframe{width:100%;height:100%;border:none}
+#viewer-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:rgba(255,255,255,.5);font-size:14px;gap:10px}
+#viewer-placeholder .icon{font-size:48px}
+#room-info{background:var(--white);padding:10px 16px;border-top:1px solid var(--grey-border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+#room-info .info-left{display:flex;flex-direction:column;gap:1px}
+.room-name{font-size:13px;font-weight:700;color:var(--dark)}
+.room-meta{font-size:11px;color:var(--grey-text)}
+.room-desc{font-size:11px;color:var(--grey-text);margin-top:1px}
+#show-anchors-btn{padding:5px 12px;border-radius:6px;background:var(--teal-light);color:var(--teal);font-size:11px;font-weight:600;border:1px solid var(--teal);cursor:pointer;transition:all .15s;white-space:nowrap}
+#show-anchors-btn:hover{background:var(--teal);color:var(--white)}
+#anchor-panel{position:fixed;top:var(--header-h);right:0;width:340px;bottom:0;background:var(--white);box-shadow:-4px 0 20px rgba(0,0,0,.15);transform:translateX(100%);transition:transform .25s;z-index:200;display:flex;flex-direction:column}
+#anchor-panel.open{transform:translateX(0)}
+#anchor-panel .panel-header{padding:12px 16px;background:var(--teal);color:var(--white);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+#anchor-panel .panel-header h3{font-size:13px;font-weight:700}
+.panel-close{background:none;border:none;color:var(--white);font-size:18px;cursor:pointer}
+#anchor-list{flex:1;overflow-y:auto;padding:8px}
+.anchor-item{padding:8px 12px;border-radius:6px;background:var(--grey-bg);margin-bottom:6px;border-left:3px solid var(--teal)}
+.anchor-item .aid{font-size:11px;font-weight:700;color:var(--teal)}
+.anchor-item .aloc{font-size:11px;color:var(--grey-text);margin-top:1px}
+.anchor-item .aact{font-size:11px;color:var(--dark);margin-top:3px}
+#quiz-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center}
+#quiz-overlay.visible{display:flex}
+#quiz-modal{background:var(--white);border-radius:14px;width:540px;max-width:92vw;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.qm-header{padding:18px 22px;background:var(--teal);color:var(--white);border-radius:14px 14px 0 0}
+.qm-header h3{font-size:15px;font-weight:700}
+.qm-header p{font-size:12px;opacity:.85;margin-top:3px}
+#quiz-body{padding:18px 22px}
+.quiz-question{margin-bottom:18px}
+.qq-text{font-size:13px;font-weight:600;margin-bottom:8px;line-height:1.5}
+.quiz-option{display:block;width:100%;text-align:left;padding:9px 12px;margin-bottom:5px;border:1.5px solid var(--grey-border);border-radius:7px;background:var(--white);font-size:12px;cursor:pointer;transition:all .15s}
+.quiz-option:hover:not(.answered){border-color:var(--teal);background:var(--teal-light)}
+.quiz-option.correct{border-color:var(--success);background:#d1fae5;color:#065f46;font-weight:600}
+.quiz-option.wrong{border-color:var(--error);background:#fee2e2;color:#991b1b}
+.quiz-option.answered{cursor:default}
+#quiz-footer{padding:12px 22px;border-top:1px solid var(--grey-border);text-align:right}
+@media(max-width:768px){
+  #main{grid-template-columns:1fr;grid-template-rows:50vh var(--divider-w) 1fr}
+  #main>#right-panel{order:-1}
+  #divider{cursor:row-resize}#divider::after{content:'\u22EF'}
+  #header .logo-text{display:none}
+  #header .controls .btn{padding:5px 8px;font-size:11px}
+  .room-tab{padding:0 10px;font-size:11px}
+  #anchor-panel{width:100%}
+}
+</style>
+</head>
+<body>
+<header id="header">
+  <div class="logo-area">
+    <div class="logo-icon">LIS</div>
+    <div class="logo-text">LIS-E2 | Warehouse SOP Training</div>
+  </div>
+  <div class="progress-area">
+    Section <span id="hdr-section">1</span> of <span id="hdr-total">15</span> | Zone: <span id="hdr-room">Warehouse Entrance</span>
+    <span class="score-badge" id="hdr-score">&#10003; 0/0 checks passed</span>
+  </div>
+  <div class="controls">
+    <button class="btn btn-outline" id="btn-prev" onclick="navStep(-1)">&larr; Previous</button>
+    <button class="btn btn-outline" id="btn-next" onclick="navStep(1)">Next &rarr;</button>
+    <button class="btn btn-complete" id="btn-mark" onclick="markComplete()">Mark Complete</button>
+  </div>
+</header>
+<div id="main">
+  <div id="left-panel">
+    <div id="sop-sticky-header">
+      <h2 id="sop-title">Warehouse Entry/Exit, Material Flow &amp; Storage Management</h2>
+      <div class="section-indicator">Section <span id="sop-sec-num">1</span> &mdash; <span id="sop-sec-name">Loading...</span></div>
+    </div>
+    <div id="sop-content"></div>
+  </div>
+  <div id="divider"></div>
+  <div id="right-panel">
+    <div id="room-tabs"></div>
+    <div id="viewer-area">
+      <div id="viewer-placeholder"><div class="icon">&#127981;</div><div>Select a zone tab or click a marble badge</div></div>
+    </div>
+    <div id="room-info">
+      <div class="info-left">
+        <div class="room-name" id="ri-name">Warehouse Entrance</div>
+        <div class="room-meta" id="ri-meta"></div>
+        <div class="room-desc" id="ri-desc"></div>
+      </div>
+      <button id="show-anchors-btn" onclick="toggleAnchorPanel()">&#128203; Show Anchors</button>
+    </div>
+  </div>
+</div>
+<div id="anchor-panel">
+  <div class="panel-header">
+    <h3 id="ap-title">Marble Anchors</h3>
+    <button class="panel-close" onclick="toggleAnchorPanel()">&#10005;</button>
+  </div>
+  <div id="anchor-list"></div>
+</div>
+<div id="quiz-overlay">
+  <div id="quiz-modal">
+    <div class="qm-header"><h3 id="qm-title">Knowledge Check</h3><p>Answer the questions below to test your understanding.</p></div>
+    <div id="quiz-body"></div>
+    <div id="quiz-footer"><button class="btn btn-primary" id="quiz-close-btn" onclick="closeQuiz()">Continue</button></div>
+  </div>
+</div>
+<script>
+/* ================================================================
+   SOP CONTENT — Warehouse Entry/Exit, Material Flow & Storage
+   ================================================================ */
+const SOP_CONTENT = [
+  {
+    title: "1.0 Purpose",
+    steps: [
+      "This SOP establishes the requirements and step-by-step instructions for entry and exit of personnel into all areas of the Training Warehouse facility. [W-01]",
+      "Controlled movement of materials through the warehouse \u2014 from receipt through storage to dispensing and dispatch.",
+      "Segregation and labelling of materials based on their disposition status (Quarantine, Under Test, Released, and Rejected). [W-06]",
+      "Monitoring of environmental conditions (temperature and relative humidity) within all storage areas. [W-09]",
+      "Management of the Controlled Substance Cage and associated double-lock procedures. [W-12]"
+    ]
+  },
+  {
+    title: "2.0 Scope",
+    steps: [
+      "This SOP is applicable to all personnel \u2014 including warehouse operators, QA staff, production personnel, maintenance, and authorised visitors \u2014 who enter, work within, or exit the Training Warehouse facility at Demo Pharma Ltd.",
+      "All zones from the Receiving Dock [A] through Main Storage [D], Cold Room [E], Controlled Substance Cage [G], and Dispensing Booth [I] are covered. [W-06]"
+    ]
+  },
+  {
+    title: "3.0 Responsibility",
+    steps: [
+      "Warehouse Officer: Day-to-day implementation of this SOP; material receipt, labelling, storage, and record maintenance.",
+      "Manager \u2013 Warehouse: Overall compliance with SOP; authorisation of personnel access lists; supervision of material flow.",
+      "Manager \u2013 QA: Approval of this SOP; approval/rejection decisions for materials; dual custody of controlled substance keys. [W-12]",
+      "Production / QC Personnel: Follow warehouse entry/exit procedures when accessing warehouse for material collection or verification. Must be accompanied by warehouse personnel in restricted areas.",
+      "Maintenance Personnel: Must be accompanied by authorised warehouse personnel at all times within the warehouse."
+    ]
+  },
+  {
+    title: "4.0 Definitions",
+    steps: [
+      "Quarantine: The status of materials held pending release or rejection decision. Labelled YELLOW. [W-06]",
+      "Under Test: Materials for which QC sampling has been completed and testing is in progress in the laboratory.",
+      "Released / Approved: Materials that have passed all QC tests and been formally approved by QA for use in manufacturing or dispatch. Labelled GREEN.",
+      "Rejected: Materials that have failed one or more QC specifications and are not to be used. Labelled RED. Must be segregated, locked, and destroyed or returned. [W-08]",
+      "Controlled Substance: Narcotic, psychotropic, or otherwise regulated material stored under specific statutory requirements. Requires double-lock storage and dual accountability. [W-12]",
+      "Air Lock: A room interposed between two areas with different cleanliness classifications to prevent cross-contamination. [W-04]",
+      "BOM: Bill of Materials \u2014 a list of raw materials and quantities required for a specific batch of production.",
+      "FEFO: First Expiry First Out \u2014 inventory management principle where materials with the earliest expiry date are used first.",
+      "Card Access Control: An electronic access system whereby entry is granted only upon presentation of an authorised proximity card/badge. [W-01]"
+    ]
+  },
+  {
+    title: "5.1 Warehouse Layout & Zone Summary",
+    steps: [
+      "The Training Warehouse is designed to physically segregate materials based on their disposition status, and to control the flow of personnel and materials through defined access points. [W-01]",
+      "Zone [A] \u2014 Receiving Dock: Near main entrance, where all incoming materials arrive. [W-01]",
+      "Zone [B] \u2014 Quarantine Zone: YELLOW floor markings and signage. Materials held pending QC sampling. [W-06]",
+      "Zone [C] \u2014 Under Test Zone: YELLOW/QC Tag. Materials sampled and awaiting QC results. [W-06]",
+      "Zone [D] \u2014 Released / Approved Storage: GREEN floor markings. FEFO-managed released materials. [W-06]",
+      "Zone [E] \u2014 Cold Room / Freezer: Temperature-controlled storage (2\u20138\u00B0C refrigerator, \u201320\u00B0C freezer) for thermolabile materials. [W-09]",
+      "Zone [F] \u2014 Personnel Air-Lock / Change Room: Card access control point and gowning area. [W-04]",
+      "Zone [G] \u2014 Controlled Substance Cage: Dual-key locked cage for narcotics/psychotropics. PURPLE/ORANGE labels. [W-12]",
+      "Zone [H] \u2014 Rejected Material Zone: RED floor markings. Physically segregated and padlocked. [W-08]",
+      "Zone [I] \u2014 Dispensing / Sampling Booth: HVAC controlled area for material weighing and dispensing.",
+      "Zone [J] \u2014 Housekeeping / Equipment Storage Room.",
+      "Zone [K] \u2014 Documentation / Log Room: Temperature/humidity logbooks, SOP binders. [W-05]",
+      "Zone [L] \u2014 Manager\u2019s Office."
+    ]
+  },
+  {
+    title: "5.2 Personnel Entry Procedure",
+    steps: [
+      "Only personnel listed on the Authorised Personnel Register (Annexure-1) are permitted to enter the warehouse independently. All visitors must be escorted at all times. [W-01]",
+      "WARNING: Visitors and unauthorised personnel must NOT be left unattended in any warehouse zone under any circumstances.",
+      "Confirm that the red indicator light on the Door Access Control Panel (DACP) is flashing. A steady red or no light indicates a system fault \u2014 do not attempt forced entry; contact maintenance. [W-01]",
+      "Present your authorised access card to the card reader panel on the DACP. [W-02]",
+      "Upon acceptance, the red indicator light will switch to green, indicating the door interlock has been released. [W-02]",
+      "Wait for the acceptance tone (two short beeps) from the controller before opening the door. [W-02]",
+      "Open the door, enter the warehouse entry corridor, and allow the door to close fully behind you before proceeding. Do NOT allow tailgating. [W-03]",
+      "Sign the Warehouse Entry/Exit Log (Annexure-2) recording your name, designation, purpose of entry, date, and time in. [W-03]"
+    ]
+  },
+  {
+    title: "5.2 Gowning & Restricted Area Access",
+    steps: [
+      "Before entering the main warehouse storage areas, all personnel must comply with the following gowning standards: [W-04]",
+      "Wear approved warehouse uniform (boiler suit or dedicated lab coat). [W-04]",
+      "Wear safety helmet / hard hat (if required by site safety rules). [W-04]",
+      "Wear warehouse safety footwear / rubber boots. [W-04]",
+      "Wear disposable gloves where materials are being handled.",
+      "Ensure proper gowning by checking appearance in the mirror available in the change room [F]. [W-04]",
+      "NOTE: For entry to the Dispensing/Sampling Booth [I] or any classified area, additional gowning (boiler suit, dispensing hood, booties, hand gloves disinfected with 70% IPA) is required as per WHO-TRN-003.",
+      "For the Material Air Lock, Raw Material Storage, and Dispensing Booth \u2014 only warehouse-authorised personnel are permitted entry.",
+      "QC personnel entering raw material storage for sampling/verification must be accompanied by a warehouse authorised person. [W-06]",
+      "Production personnel entering the warehouse for material collection must be accompanied by warehouse personnel and must carry the relevant BOM.",
+      "For the Controlled Substance Cage [G]: dual presence is mandatory \u2014 one authorised warehouse officer and one QA officer must both be present at all times during access. [W-12]"
+    ]
+  },
+  {
+    title: "5.2 Exit Procedure & Access Card Management",
+    steps: [
+      "Before exiting, record time-out in the Warehouse Entry/Exit Log (Annexure-2). [W-03]",
+      "Press the green push button located near the exit door to release the interlock from inside. [W-03]",
+      "Ensure all materials taken out are properly authorised via Material Gate Pass (Annexure-3).",
+      "Return all gowning items to the designated areas (used linen bin or respective locker). [W-04]",
+      "Ensure the exit door closes fully before leaving the corridor. [W-03]",
+      "Door Access Control Cards (DACC) shall be issued only to authorised operating personnel as per Annexure-1. [W-02]",
+      "Access cards shall NOT be issued to visitors or temporary personnel.",
+      "In the event of a lost card, the card number shall be immediately deactivated in the access control system. A new card shall be issued and the incident recorded in Annexure-4. [W-02]",
+      "Cards must be returned upon resignation, transfer, or role change. The Manager-QA shall authorise access level modifications."
+    ]
+  },
+  {
+    title: "5.3 Material Receipt & Quarantine",
+    steps: [
+      "All incoming materials (raw materials, packaging materials, finished goods for return) arrive via the Receiving Dock [A]. [W-01]",
+      "Warehouse officer verifies material against the Purchase Order (PO) and packing slip for: supplier name, material name, item code, quantity, batch number, manufacturing date, and expiry date. [W-05]",
+      "Materials with discrepancies or damage must be quarantined separately with a HOLD label and the Warehouse Manager informed immediately.",
+      "Approved materials are transferred to the Quarantine Zone [B] with a QUARANTINE \u2014 DO NOT USE label (yellow) affixed to each pallet/container. [W-06]",
+      "Goods Received Note (GRN) is prepared and provided to QA to initiate QC sampling. [W-05]",
+      "Upon receipt of GRN, the QC team visits the Quarantine Zone [B] escorted by a warehouse officer. [W-06]",
+      "QC samples are collected as per the approved sampling plan/SOP.",
+      "After sampling, the material label is updated from QUARANTINE to UNDER TEST (yellow/QC tag) and material may be moved to the Under Test Zone [C]. [W-06]",
+      "Sampled quantity and sampling date are recorded on the label and in the Material Register (Annexure-5). [W-05]"
+    ]
+  },
+  {
+    title: "5.3 Material Release, Rejection & Dispensing",
+    steps: [
+      "On receipt of the QC Certificate of Analysis (CoA) with approval: [W-05]",
+      "RELEASED materials: QA issues a Release Note. Warehouse officer replaces UNDER TEST label with an APPROVED / RELEASED label (green). Material is transferred to the Main Storage Area [D]. [W-06]",
+      "REJECTED materials: QA issues a Rejection Note. Warehouse officer replaces label with a REJECTED \u2014 DO NOT USE label (red). Material is physically moved to the Rejected Zone [H]. [W-08]",
+      "WARNING: Rejected materials must never be mixed with, or physically adjacent to, Released or Quarantine materials. Any breach constitutes a GMP deviation.",
+      "Warehouse officer receives the approved BOM from Production prior to dispensing.",
+      "Only RELEASED materials may be dispensed. FEFO principle must be followed. [W-06]",
+      "Warehouse officer pushes the door interlock button to transfer material into the Material Air Lock.",
+      "Materials are weighed and dispensed as per the BOM. Quantities are double-checked and recorded. [W-05]",
+      "Dispensed materials are labelled with batch number, item code, weight, and date of dispensing.",
+      "The dispensing record is signed by both the warehouse officer and a QA witness.",
+      "All materials exiting the warehouse for dispatch or return must have a valid Material Gate Pass (Annexure-3) approved by the Warehouse Manager and QA Manager.",
+      "Returned materials from production must be re-quarantined and re-evaluated by QA before re-issuance. [W-06]"
+    ]
+  },
+  {
+    title: "5.4 Storage Zone Management",
+    steps: [
+      "Quarantine Zone [B]: Physically demarcated with YELLOW floor markings and QUARANTINE signage. Accessible only to warehouse personnel and QC staff (escorted). [W-06]",
+      "All pallets/cartons must bear a Quarantine label with material name, batch no., supplier, date received, and quantity. No material shall be moved from Quarantine without documented QA authorisation. [W-06]",
+      "Under Test Zone [C]: Labels updated to UNDER TEST (yellow background, black text) with QC reference number added. [W-06]",
+      "Released / Approved Storage Area [D]: GREEN floor markings. Only FEFO-managed materials bearing GREEN release labels are stored here. Temperature and humidity continuously monitored. [W-06]",
+      "Stock cards are maintained for each material showing batch-wise balance. [W-05]",
+      "Rejected Material Zone [H]: RED floor markings. Physically segregated from all other zones; access restricted with a padlock. [W-08]",
+      "Padlock key held by Warehouse Manager; QA Manager retains a duplicate. Only QA-authorised personnel may access for disposition activities. [W-08]",
+      "Cold Room and Freezer [E]: Refrigerator (2\u20138\u00B0C) and Freezer (\u201320\u00B0C or \u201380\u00B0C) for thermolabile materials. [W-09]",
+      "Cold chain materials are received with cold-chain packaging and transferred immediately to Cold Room [E] upon receipt. Cold Room access is restricted; door kept closed at all times when not in use. [W-09]",
+      "In the event of a temperature excursion alarm, escalate immediately to the Warehouse Manager and QA, and initiate a temperature excursion investigation. [W-09]"
+    ]
+  },
+  {
+    title: "5.5 Temperature & Humidity Monitoring",
+    steps: [
+      "Environmental monitoring is a critical GMP requirement for all pharmaceutical storage areas. [W-09]",
+      "Ambient Storage Area (General): 15\u201330\u00B0C, 15\u201365% RH. Twice daily manual + continuous electronic monitoring. Hourly data frequency. [W-09]",
+      "Cold Room / Refrigerator: 2\u20138\u00B0C, NMT 65% RH. Continuous electronic monitoring every 15 minutes. [W-09]",
+      "Freezer: \u201320 \u00B1 5\u00B0C / \u201380 \u00B1 10\u00B0C. Continuous electronic + alarms every 15 minutes. [W-09]",
+      "Controlled Substance Cage: 15\u201325\u00B0C, 15\u201360% RH. Continuous electronic monitoring every 30 minutes. [W-12]",
+      "Calibrated electronic data loggers (temperature/humidity sensors) are installed at defined locations in each zone. Sensors transmit data to the Central Environmental Monitoring System (CEMS). [W-09]",
+      "High/low temperature alarms and humidity alarms are configured in the CEMS. Breach of any alarm limit generates an automated alert. [W-09]",
+      "Manual readings taken twice daily (morning and afternoon shift) recorded in Annexure-6. [W-05]",
+      "All temperature and humidity sensors must be calibrated against a NIST-traceable standard at minimum once per year. [W-09]",
+      "Any temperature excursion (value outside defined range for more than 15 consecutive minutes) must be documented. QA must be immediately notified. Materials in the affected zone must be quarantined pending assessment. [W-09]"
+    ]
+  },
+  {
+    title: "5.6 Controlled Substance Cage Management",
+    steps: [
+      "Controlled substances (narcotics, psychotropics, Schedule H materials) require special storage under a double-lock system. [W-12]",
+      "The Controlled Substance Cage is a dedicated, locked steel cage located in Zone [G]. [W-12]",
+      "The cage has two physical locks \u2014 Lock A (key held by Warehouse Manager) and Lock B (key held by QA Manager). Both keys must be used simultaneously to open. [W-12]",
+      "The cage area is covered by CCTV surveillance (footage retained for minimum 90 days). [W-12]",
+      "The cage door is fitted with an electronic sensor that generates a log entry every time it is opened or closed. [W-12]",
+      "Access requires the physical presence of BOTH the Warehouse Manager (or designee) AND the QA Manager (or designee). Neither may access the cage alone. [W-12]",
+      "The reason for access must be entered in the Controlled Substance Access Register (Annexure-7) BEFORE the cage is opened. Both officers sign the register at the time of opening. [W-12]",
+      "Activity is performed under mutual observation. Materials are never left unattended outside the cage. [W-12]",
+      "The cage is relocked immediately after the activity is complete. Both officers verify and sign the closing entry. [W-12]",
+      "A Controlled Substance Balance Card (Annexure-8) is maintained inside the cage for each substance. Every receipt, issuance, and return must be recorded with quantity, batch number, purpose, and dual signatures. [W-12]",
+      "Physical stock count is performed daily and reconciled against the Balance Card. Any discrepancy must be reported immediately to QA and the Compliance / Regulatory department. [W-12]",
+      "WARNING: Any discrepancy in controlled substance stock is a critical GMP and legal compliance event. Incident report must be raised immediately and regulatory authority notified as required by law.",
+      "Keys to the cage are maintained in a key custody register. Keys are not duplicated beyond the two designated sets. In the event of key loss, immediately report and initiate a lock change procedure. [W-12]"
+    ]
+  },
+  {
+    title: "5.7 Cleaning, Housekeeping & References",
+    steps: [
+      "Floor cleaning shall be performed at a frequency of NMT 4 days using an approved disinfectant (1.0% v/v Germitol or 0.5% v/v Bacillocid Special). [W-05]",
+      "All other surfaces (glass windows, light fittings, shutters, doors, walls) shall be cleaned at a frequency of NMT 8 days.",
+      "Disinfectants shall be rotated weekly to prevent microbial resistance.",
+      "Freshly prepared disinfectant solution shall be used for each cleaning activity; leftover solution shall be discarded.",
+      "Materials stored in the area shall be covered or moved before wall and ceiling cleaning is performed.",
+      "Cleaning activities shall be recorded in the Cleaning and Sanitisation Record (Annexure-9). [W-05]",
+      "References: ICH Q7, 21 CFR Part 211, EU GMP Annex 1 (2022), NDPSC/Narcotics Act for controlled substance storage requirements."
+    ]
+  },
+  {
+    title: "Training Assessment & Compliance",
+    steps: [
+      "Use the following questions to verify trainee comprehension after reviewing this SOP:",
+      "What colour label is used for materials in Quarantine status? What does it mean? [W-06]",
+      "What is the step-by-step procedure to enter the warehouse using the Card Access Control system? [W-02]",
+      "Who is permitted to enter the Controlled Substance Cage? What is the dual-custody rule? [W-12]",
+      "A temperature sensor in the Released Material Zone reads 34\u00B0C. What should you do? [W-09]",
+      "Define FEFO. Why is it important in pharmaceutical warehousing? [W-06]",
+      "What is the minimum frequency for floor cleaning in the Training Warehouse?",
+      "What must a warehouse officer do before allowing a production colleague to enter the raw material storage area? [W-06]",
+      "An access card is reported lost. What are the required steps? [W-02]",
+      "NOTE: This SOP is a training document. It should not be used in a regulated GMP environment without full site-specific review, validation, and QA approval."
+    ]
+  }
+];
+
+/* ================================================================
+   ROOM EMBED URLs — 5 Warehouse Marble AI rooms
+   ================================================================ */
+const ROOM_EMBED_URLS = {
+  "Warehouse Entrance": "https://marble.worldlabs.ai/viewer.html?splatUrl=https%3A%2F%2Fcdn.marble.worldlabs.ai%2F7d5e3901-373a-4ea5-8576-4b19d89067be%2F528c66cc-5dc6-42e9-b3e2-05b8a0f12f9e_ceramic.spz&mobileUrl=https%3A%2F%2Fcdn.marble.worldlabs.ai%2F7d5e3901-373a-4ea5-8576-4b19d89067be%2Ffa2b14cc-c8b1-4022-bc4d-0eccbf647c5b_ceramic_500k.spz&marbleWorldId=7d5e3901-373a-4ea5-8576-4b19d89067be",
+  "Entry Corridor": "https://marble.worldlabs.ai/viewer.html?splatUrl=https%3A%2F%2Fcdn.marble.worldlabs.ai%2F9e716935-36b1-455e-b85b-bed515e8999c%2Fb11cfcf4-4cb3-4c6e-94c2-8c9280d28e50_ceramic.spz&mobileUrl=https%3A%2F%2Fcdn.marble.worldlabs.ai%2F9e716935-36b1-455e-b85b-bed515e8999c%2F34808981-402b-4647-85aa-fed624681439_ceramic_500k.spz&marbleWorldId=9e716935-36b1-455e-b85b-bed515e8999c",
+  "Warehouse Hallway": "https://marble.worldlabs.ai/viewer.html?splatUrl=https%3A%2F%2Fcdn.marble.worldlabs.ai%2Fbf78ebcb-d018-47ec-8bf6-62159da75fe0%2Fcd323fef-8317-4c8e-be7b-701ff1c840ee_ceramic.spz&mobileUrl=https%3A%2F%2Fcdn.marble.worldlabs.ai%2Fbf78ebcb-d018-47ec-8bf6-62159da75fe0%2Fc39ff5e0-8c2d-4367-be9e-cac15b13a070_ceramic_500k.spz&marbleWorldId=bf78ebcb-d018-47ec-8bf6-62159da75fe0",
+  "Cold Storage Room": "https://marble.worldlabs.ai/viewer.html?splatUrl=https%3A%2F%2Fcdn.marble.worldlabs.ai%2Fe08de2c7-317a-4164-9f6f-5f0443b5c5a3%2Ff33fa82f-4cfa-4a1a-a7ba-93af9c3a747c_ceramic.spz&mobileUrl=https%3A%2F%2Fcdn.marble.worldlabs.ai%2Fe08de2c7-317a-4164-9f6f-5f0443b5c5a3%2F1c6bb5b7-c1b2-419a-99cb-529f3458572b_ceramic_500k.spz&marbleWorldId=e08de2c7-317a-4164-9f6f-5f0443b5c5a3",
+  "Controlled Substance Storage": "https://marble.worldlabs.ai/viewer.html?splatUrl=https%3A%2F%2Fcdn.marble.worldlabs.ai%2Fa07f45cd-6789-4988-a9e4-340b1078ef43%2Fdca80609-ef19-4b99-85d9-d39723ff5b66_ceramic.spz&mobileUrl=https%3A%2F%2Fcdn.marble.worldlabs.ai%2Fa07f45cd-6789-4988-a9e4-340b1078ef43%2F9c19f0d2-9954-476c-b96f-486858ac7564_ceramic_500k.spz&marbleWorldId=a07f45cd-6789-4988-a9e4-340b1078ef43"
+};
+
+const ROOM_PANORAMA_FALLBACK_IMAGES = {
+  "Warehouse Entrance":"","Entry Corridor":"","Warehouse Hallway":"","Cold Storage Room":"","Controlled Substance Storage":""
+};
+
+/* ================================================================
+   MARBLE ANCHOR DATA
+   Warehouse anchors: W-01 to W-12
+   ================================================================ */
+const MARBLE_TO_ROOM = {
+  "W-01":"Warehouse Entrance",
+  "W-02":"Warehouse Entrance",
+  "W-03":"Entry Corridor",
+  "W-04":"Entry Corridor",
+  "W-05":"Warehouse Hallway",
+  "W-06":"Warehouse Hallway",
+  "W-07":"Warehouse Hallway",
+  "W-08":"Warehouse Hallway",
+  "W-09":"Cold Storage Room",
+  "W-10":"Cold Storage Room",
+  "W-11":"Cold Storage Room",
+  "W-12":"Controlled Substance Storage"
+};
+
+const MARBLE_DATA = {
+  "W-01":{loc:"Warehouse Main Gate / Receiving Dock [A]",desc:"Main entrance with card access control panel (DACP), receiving dock for incoming materials",action:"Identify the DACP panel and card reader. Observe the receiving dock layout and material arrival point."},
+  "W-02":{loc:"Door Access Control Panel (DACP)",desc:"Card reader with red/green indicator light and acceptance tone system",action:"Present access card. Wait for green light and two short beeps before opening. No tailgating."},
+  "W-03":{loc:"Entry Corridor / Personnel Air-Lock",desc:"Corridor between main door and warehouse floor; Entry/Exit Log location",action:"Sign the Warehouse Entry/Exit Log (Annexure-2). Record name, designation, purpose, date, time."},
+  "W-04":{loc:"Change Room / Gowning Area [F]",desc:"Personnel gowning area with mirror, locker, and PPE storage",action:"Don warehouse uniform, safety footwear, helmet. Check appearance in mirror before proceeding."},
+  "W-05":{loc:"Documentation / Log Room [K]",desc:"T/RH logbooks, SOP binders, material registers, GRN records",action:"Review daily T/RH logs, material register (Annexure-5), cleaning records (Annexure-9)."},
+  "W-06":{loc:"Main Storage Floor \u2014 Zones [B][C][D]",desc:"Quarantine (yellow), Under Test (yellow/QC), Released (green) storage zones",action:"Identify colour-coded floor markings and labels. Verify FEFO arrangement. Check label status on each pallet."},
+  "W-07":{loc:"Dispensing / Sampling Booth [I]",desc:"HVAC-controlled area for material weighing and dispensing per BOM",action:"Observe HVAC controls. Verify BOM before dispensing. Double-check quantities. Dual signature required."},
+  "W-08":{loc:"Rejected Material Zone [H]",desc:"RED floor markings, padlocked segregated area for failed materials",action:"Verify padlock is secure. Confirm only QA-authorised access. Check rejection labels are intact."},
+  "W-09":{loc:"Cold Room Entrance / Temperature Display [E]",desc:"Cold room (2\u20138\u00B0C) and freezer (\u201320\u00B0C) with continuous electronic monitoring",action:"Check temperature display. Verify door is closed when not in use. Review cold chain transfer procedures."},
+  "W-10":{loc:"Cold Room Interior / Sensor Location",desc:"Calibrated data logger and min-max thermometer inside cold room",action:"Verify sensor readings match manual thermometer. Check calibration sticker is current."},
+  "W-11":{loc:"CEMS Dashboard / Alarm Panel",desc:"Central Environmental Monitoring System displaying all zone temperatures and humidity",action:"Review all zone readings. Verify alarm thresholds are configured. Check for any active excursion alerts."},
+  "W-12":{loc:"Controlled Substance Cage [G]",desc:"Dual-key steel cage with CCTV, electronic door sensor, and balance cards",action:"Verify both locks present. Check CCTV is recording. Review Access Register (Annexure-7) and Balance Card (Annexure-8)."}
+};
+
+const ROOM_DESCRIPTIONS = {
+  "Warehouse Entrance":"Main gate with receiving dock [A], card access control panel, and material arrival point",
+  "Entry Corridor":"Personnel air-lock corridor with Entry/Exit Log station and change room / gowning area [F]",
+  "Warehouse Hallway":"Main storage floor with Quarantine [B], Under Test [C], Released [D] zones, dispensing booth [I], rejected zone [H], and documentation room [K]",
+  "Cold Storage Room":"Cold Room [E] with refrigerator (2\u20138\u00B0C), freezer (\u201320\u00B0C), CEMS dashboard, and environmental monitoring sensors",
+  "Controlled Substance Storage":"Controlled Substance Cage [G] with dual-key locks, CCTV surveillance, electronic door sensor, and balance cards"
+};
+const ROOM_SCENES = {
+  "Warehouse Entrance":"Zone A / W-01, W-02",
+  "Entry Corridor":"Zone F / W-03, W-04",
+  "Warehouse Hallway":"Zones B\u2013D, H\u2013K / W-05\u2013W-08",
+  "Cold Storage Room":"Zone E / W-09\u2013W-11",
+  "Controlled Substance Storage":"Zone G / W-12"
+};
+
+const ROOMS = ["Warehouse Entrance","Entry Corridor","Warehouse Hallway","Cold Storage Room","Controlled Substance Storage"];
+
+/* Quiz on sections 6,8,10,12 (0-indexed) = sections 7,9,11,13 */
+const QUIZ_SECTIONS = [6, 8, 10, 12];
+
+const QUIZ_DATA = {
+  6: [
+    {q:"What gowning items are required before entering the main warehouse storage areas?",
+     options:["A) Only safety footwear","B) Approved warehouse uniform, safety helmet, safety footwear, and disposable gloves when handling materials","C) Street clothes with a visitor badge","D) Lab coat only"],correct:1},
+    {q:"Who is permitted to enter the Controlled Substance Cage, and what is the key rule?",
+     options:["A) Any warehouse officer alone","B) Only the QA Manager alone","C) Both the Warehouse Manager (or designee) AND the QA Manager (or designee) must be physically present \u2014 neither may access alone","D) Any two warehouse officers"],correct:2}
+  ],
+  8: [
+    {q:"What colour label is used for materials in Quarantine status, and what does it mean?",
+     options:["A) Green \u2014 approved for use","B) Red \u2014 rejected and pending destruction","C) Yellow \u2014 materials held pending QC sampling and release/rejection decision","D) Purple \u2014 controlled substance"],correct:2},
+    {q:"What is FEFO and why is it important in pharmaceutical warehousing?",
+     options:["A) First Entry First Out \u2014 oldest staff leave first","B) First Expiry First Out \u2014 materials with earliest expiry are used first to prevent using expired stock","C) First Examined First Out \u2014 materials tested first are dispensed first","D) None of the above"],correct:1}
+  ],
+  10: [
+    {q:"A temperature sensor in the Released Material Zone reads 34\u00B0C (limit is 15\u201330\u00B0C). What should you do?",
+     options:["A) Ignore it \u2014 it will self-correct","B) Document excursion, immediately notify QA and Warehouse Manager, quarantine affected materials pending assessment","C) Move materials to the corridor","D) Turn off the sensor"],correct:1},
+    {q:"What is the minimum calibration frequency for temperature and humidity sensors?",
+     options:["A) Monthly","B) Quarterly","C) Once per year, or after any repair, against a NIST-traceable standard","D) Every 5 years"],correct:2}
+  ],
+  12: [
+    {q:"How many physical locks does the Controlled Substance Cage have, and who holds the keys?",
+     options:["A) One lock \u2014 Warehouse Manager holds the key","B) Two locks \u2014 Lock A (Warehouse Manager) and Lock B (QA Manager); both keys used simultaneously","C) Three locks \u2014 one each for Warehouse, QA, and Production","D) Electronic lock only \u2014 no physical keys"],correct:1},
+    {q:"What must happen if a discrepancy is found during the daily controlled substance stock count?",
+     options:["A) Record it in the next monthly report","B) Report immediately to QA and Compliance/Regulatory department; raise an incident report; notify regulatory authority as required by law","C) Adjust the balance card and continue","D) Inform the warehouse officer only"],correct:1}
+  ]
+};
+
+/* ================================================================
+   APPLICATION STATE & LOGIC (identical engine to LIS-E1)
+   ================================================================ */
+let currentSection=0,currentRoom="Warehouse Entrance";
+let completedSections=new Set();
+let quizScore={passed:0,total:0};
+let anchorPanelOpen=false;
+
+document.addEventListener("DOMContentLoaded",()=>{renderSOP();renderRoomTabs();setActiveSection(0);switchRoom("Warehouse Entrance");initDividerDrag()});
+
+function renderSOP(){
+  const c=document.getElementById("sop-content");c.innerHTML="";
+  document.getElementById("hdr-total").textContent=SOP_CONTENT.length;
+  SOP_CONTENT.forEach((sec,idx)=>{
+    const div=document.createElement("div");div.className="sop-section";
+    const header=document.createElement("div");header.className="sop-section-header";
+    header.innerHTML=`<div class="sec-num">${idx+1}</div><div class="sec-title">${sec.title}</div><div class="chevron">\u203A</div>`;
+    header.onclick=()=>setActiveSection(idx);
+    const body=document.createElement("div");body.className="sop-section-body";
+    body.innerHTML=sec.steps.map((step,si)=>{
+      const isNote=step.startsWith("NOTE:")||step.startsWith("WARNING:");
+      if(isNote)return`<div class="sop-note">${parseMarbles(step)}</div>`;
+      return`<div class="sop-step" data-section="${idx}" data-step="${si}">${si+1}. ${parseMarbles(step)}</div>`;
+    }).join("");
+    div.appendChild(header);div.appendChild(body);c.appendChild(div);
+  });
+}
+function parseMarbles(text){
+  return text.replace(/\[(W-\d{2})\]/g,(m,id)=>{
+    const d=MARBLE_DATA[id];const desc=d?d.desc:id;const room=MARBLE_TO_ROOM[id]||"Unknown";
+    return`<span class="marble-badge" onclick="onMarbleClick(event,'${id}')" data-marble="${id}">\u{1F4CD} ${id}<span class="marble-tooltip">${desc}<br><em>Zone: ${room}</em></span></span>`;
+  });
+}
+function setActiveSection(idx){
+  currentSection=idx;
+  document.querySelectorAll(".sop-section-header").forEach((h,i)=>{h.classList.toggle("active",i===idx);if(completedSections.has(i))h.classList.add("completed-sec")});
+  document.getElementById("hdr-section").textContent=idx+1;
+  document.getElementById("sop-sec-num").textContent=idx+1;
+  document.getElementById("sop-sec-name").textContent=SOP_CONTENT[idx].title;
+  const ah=document.querySelectorAll(".sop-section-header")[idx];
+  if(ah)ah.scrollIntoView({behavior:"smooth",block:"nearest"});
+  updateNavButtons();updateMarkButton();
+}
+function onMarbleClick(e,id){
+  e.stopPropagation();
+  document.querySelectorAll(".sop-step.highlighted").forEach(el=>el.classList.remove("highlighted"));
+  const step=e.currentTarget.closest(".sop-step");if(step)step.classList.add("highlighted");
+  const room=MARBLE_TO_ROOM[id];if(room)switchRoom(room);
+}
+function renderRoomTabs(){document.getElementById("room-tabs").innerHTML=ROOMS.map(n=>`<div class="room-tab" data-room="${n}" onclick="switchRoom('${n}')">${n}</div>`).join("")}
+function switchRoom(name){
+  currentRoom=name;
+  document.querySelectorAll(".room-tab").forEach(t=>t.classList.toggle("active",t.dataset.room===name));
+  document.getElementById("hdr-room").textContent=name;
+  const va=document.getElementById("viewer-area");const url=ROOM_EMBED_URLS[name];const pano=ROOM_PANORAMA_FALLBACK_IMAGES[name];
+  if(url){va.innerHTML=`<iframe src="${url}" allowfullscreen allow="xr-spatial-tracking"></iframe>`}
+  else if(pano){va.innerHTML=`<div style="width:100%;height:100%;overflow:hidden;cursor:grab" id="pano-c"><img src="${pano}" style="display:block;min-width:200%;height:100%;object-fit:cover" id="pano-img"></div>`;initPanoDrag()}
+  else{va.innerHTML=`<div id="viewer-placeholder"><div class="icon">&#127981;</div><div>${name}</div><div style="font-size:11px;margin-top:4px;opacity:.6">No embed configured</div></div>`}
+  updateRoomInfo(name);
+}
+function initPanoDrag(){const c=document.getElementById("pano-c"),img=document.getElementById("pano-img");if(!c||!img)return;let d=false,sx=0,sl=0;c.onmousedown=e=>{d=true;sx=e.pageX;sl=c.scrollLeft;c.style.cursor="grabbing"};c.onmousemove=e=>{if(!d)return;c.scrollLeft=sl-(e.pageX-sx)};c.onmouseup=()=>{d=false;c.style.cursor="grab"};c.onmouseleave=()=>{d=false;c.style.cursor="grab"}}
+function updateRoomInfo(name){
+  const anchors=Object.entries(MARBLE_TO_ROOM).filter(([,r])=>r===name).map(([id])=>id);
+  document.getElementById("ri-name").textContent=name;
+  document.getElementById("ri-meta").textContent=`${ROOM_SCENES[name]||"\u2014"} \u00B7 ${anchors.length} anchor(s)`;
+  document.getElementById("ri-desc").textContent=ROOM_DESCRIPTIONS[name]||"";
+  document.getElementById("ap-title").textContent=`Marble Anchors \u2014 ${name}`;
+  const list=document.getElementById("anchor-list");
+  if(!anchors.length){list.innerHTML='<div style="padding:16px;text-align:center;color:var(--grey-text);font-size:12px">No anchors mapped to this zone.</div>'}
+  else{list.innerHTML=anchors.map(id=>{const d=MARBLE_DATA[id]||{};return`<div class="anchor-item"><div class="aid">\u{1F4CD} ${id}</div><div class="aloc">${d.loc||"\u2014"}</div><div class="aact">${d.action||"\u2014"}</div></div>`}).join("")}
+}
+function toggleAnchorPanel(){anchorPanelOpen=!anchorPanelOpen;document.getElementById("anchor-panel").classList.toggle("open",anchorPanelOpen)}
+function navStep(dir){const n=currentSection+dir;if(n>=0&&n<SOP_CONTENT.length)setActiveSection(n)}
+function updateNavButtons(){document.getElementById("btn-prev").disabled=currentSection<=0;document.getElementById("btn-next").disabled=currentSection>=SOP_CONTENT.length-1}
+function markComplete(){completedSections.add(currentSection);updateMarkButton();document.querySelectorAll(".sop-section-header")[currentSection]?.classList.add("completed-sec");if(QUIZ_SECTIONS.includes(currentSection))showQuiz(currentSection)}
+function updateMarkButton(){const b=document.getElementById("btn-mark");if(completedSections.has(currentSection)){b.textContent="\u2713 Completed";b.classList.add("completed")}else{b.textContent="Mark Complete";b.classList.remove("completed")}}
+function showQuiz(si){
+  const qs=QUIZ_DATA[si];if(!qs||!qs.length)return;
+  document.getElementById("qm-title").textContent=`Knowledge Check \u2014 ${SOP_CONTENT[si].title}`;
+  const body=document.getElementById("quiz-body");body.innerHTML="";
+  let answered=0;const total=qs.length;
+  qs.forEach((q,qi)=>{
+    const qd=document.createElement("div");qd.className="quiz-question";
+    qd.innerHTML=`<div class="qq-text">${qi+1}. ${q.q}</div>`;
+    q.options.forEach((opt,oi)=>{
+      const btn=document.createElement("button");btn.className="quiz-option";btn.textContent=opt;
+      btn.onclick=()=>{
+        if(btn.classList.contains("answered"))return;
+        qd.querySelectorAll(".quiz-option").forEach(b=>b.classList.add("answered"));
+        if(oi===q.correct){btn.classList.add("correct");quizScore.passed++}
+        else{btn.classList.add("wrong");qd.querySelectorAll(".quiz-option")[q.correct].classList.add("correct")}
+        quizScore.total++;answered++;updateScoreBadge();
+        if(answered===total)document.getElementById("quiz-close-btn").style.display="inline-block";
+      };
+      qd.appendChild(btn);
+    });
+    body.appendChild(qd);
+  });
+  document.getElementById("quiz-close-btn").style.display="none";
+  document.getElementById("quiz-overlay").classList.add("visible");
+}
+function closeQuiz(){document.getElementById("quiz-overlay").classList.remove("visible")}
+function updateScoreBadge(){document.getElementById("hdr-score").textContent=`\u2713 ${quizScore.passed}/${quizScore.total} checks passed`}
+function initDividerDrag(){
+  const dv=document.getElementById("divider"),mn=document.getElementById("main");let d=false;
+  dv.addEventListener("mousedown",e=>{e.preventDefault();d=true;document.body.style.cursor="col-resize";document.body.style.userSelect="none"});
+  document.addEventListener("mousemove",e=>{if(!d)return;const r=mn.getBoundingClientRect();let p=((e.clientX-r.left)/r.width)*100;p=Math.max(25,Math.min(70,p));document.documentElement.style.setProperty("--left-pct",p)});
+  document.addEventListener("mouseup",()=>{if(d){d=false;document.body.style.cursor="";document.body.style.userSelect=""}});
+}
+</script>
+</body>
+</html>
